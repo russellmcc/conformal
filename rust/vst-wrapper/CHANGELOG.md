@@ -1,3 +1,9 @@
+## 0.6.6 (2026-06-01)
+
+### Fixes
+
+- Support illegal ableton parameter queues
+
 ## 0.6.5 (2026-04-12)
 
 ### Fixes
