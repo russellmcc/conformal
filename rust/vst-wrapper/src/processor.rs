@@ -3725,14 +3725,13 @@ mod tests {
     }
 
     #[test]
-    #[should_panic]
-    fn defends_against_doubled_curve_points() {
+    fn coalesces_duplicate_curve_points() {
         let proc = dummy_synth();
         let host = ComWrapper::new(dummy_host::Host::default());
 
         unsafe {
             setup_proc(&proc, &host);
-            mock_process(
+            let audio = mock_process(
                 2,
                 vec![MockEvent {
                     sample_offset: 0,
@@ -3748,7 +3747,7 @@ mod tests {
                     points: vec![
                         ParameterValueQueuePoint {
                             sample_offset: 99,
-                            value: ((1.0 - MIN_NUMERIC) / (MAX_NUMERIC - MIN_NUMERIC)) as f64,
+                            value: f64::from((1.0 - MIN_NUMERIC) / (MAX_NUMERIC - MIN_NUMERIC)),
                         },
                         ParameterValueQueuePoint {
                             sample_offset: 99,
@@ -3758,6 +3757,59 @@ mod tests {
                 }],
                 &proc,
             );
+
+            assert!(audio.is_some());
+            let audio = audio.as_ref().unwrap();
+            assert_approx_eq!(audio[0][99], MAX_NUMERIC);
+            assert_approx_eq!(audio[0][100], MAX_NUMERIC);
+        }
+    }
+
+    #[test]
+    fn coalesces_duplicate_zero_time_parameter_changes() {
+        let proc = dummy_synth();
+        let host = ComWrapper::new(dummy_host::Host::default());
+
+        unsafe {
+            setup_proc(&proc, &host);
+            let mut data = mock_no_audio_process_data(
+                vec![],
+                vec![ParameterValueQueueImpl {
+                    param_id: NUMERIC_ID.to_string(),
+                    points: vec![
+                        ParameterValueQueuePoint {
+                            sample_offset: 0,
+                            value: f64::from((0.6 - MIN_NUMERIC) / (MAX_NUMERIC - MIN_NUMERIC)),
+                        },
+                        ParameterValueQueuePoint {
+                            sample_offset: 0,
+                            value: 1.0,
+                        },
+                    ],
+                }],
+            );
+            assert_eq!(
+                proc.process(&mut data.process_data),
+                vst3::Steinberg::kResultOk
+            );
+
+            let audio = mock_process(
+                2,
+                vec![MockEvent {
+                    sample_offset: 0,
+                    data: MockData::NoteOn {
+                        id: NoteID::from_id(0),
+                        pitch: 64,
+                        velocity: 0.5,
+                        tuning: 0f32,
+                    },
+                }],
+                vec![],
+                &proc,
+            );
+
+            assert!(audio.is_some());
+            assert_approx_eq!(audio.as_ref().unwrap()[0][0], MAX_NUMERIC);
         }
     }
 

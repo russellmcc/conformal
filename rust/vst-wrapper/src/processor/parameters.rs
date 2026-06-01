@@ -636,7 +636,7 @@ unsafe fn process_queue(
     for RawQueuePoint {
         value: raw_value,
         sample_offset,
-    } in raw_iterator_from_queue(value_queue)
+    } in coalesce_duplicate_sample_offsets(raw_iterator_from_queue(value_queue))
     {
         debug_assert!(sample_offset >= 0);
         debug_assert!((0.0..=1.0).contains(&raw_value));
@@ -705,6 +705,24 @@ fn raw_iterator_from_queue(
     }
 }
 
+fn coalesce_duplicate_sample_offsets(
+    points: impl Iterator<Item = RawQueuePoint> + Clone,
+) -> impl Iterator<Item = RawQueuePoint> + Clone {
+    let mut points = points.peekable();
+    std::iter::from_fn(move || {
+        loop {
+            let point = points.next()?;
+            if points
+                .peek()
+                .is_some_and(|next| next.sample_offset == point.sample_offset)
+            {
+                continue;
+            }
+            return Some(point);
+        }
+    })
+}
+
 trait CurveIteratorMetadatum {
     type CurvePoint: Clone;
     type Value;
@@ -741,7 +759,12 @@ fn curve_iterator_from_queue<'a, M: CurveIteratorMetadatum>(
     queue: ComRef<'a, IParamValueQueue>,
     metadatum: &'a M,
 ) -> impl Iterator<Item = M::CurvePoint> + Clone {
-    let mut queue_points = raw_iterator_from_queue(queue).peekable();
+    // Note that as of this writing, Ableton 12.4.1 sometimes provides malformed queues
+    // with multiple points at the same sample offset. While this is completely illegal
+    // according to the VST3 spec, we do want to support this host, so we are permissive
+    // here and treat duplicate sample offsets as "last write wins".
+    let mut queue_points =
+        coalesce_duplicate_sample_offsets(raw_iterator_from_queue(queue)).peekable();
     let queue_starts_at_zero = matches!(
         queue_points.peek(),
         Some(RawQueuePoint {
