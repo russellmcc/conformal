@@ -2,9 +2,9 @@
   "name": "{{plug_slug}}",
   "private": true,
   "scripts": {
-    "dev": "bun ./index.html --port=5173",
-    "build": "tsc && vite build",
-    "lint": "tsc && eslint . --max-warnings 0",
+    "dev": "bun --hot ./index.html --port=5173",
+    "build": "bun check && vite build",
+    "lint": "bun check && bun lint --max-warnings 0",
     "preview": "vite preview",
     "check-format": "prettier --ignore-path .gitignore -c .",
     "format": "prettier --ignore-path .gitignore --write .",

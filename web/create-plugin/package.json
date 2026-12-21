@@ -7,7 +7,7 @@
   "repository": "github:russellmcc/conformal",
   "license": "ISC",
   "scripts": {
-    "lint": "tsc && eslint . --max-warnings 0",
+    "lint": "bun check && bun lint --max-warnings 0",
     "check-format": "prettier -c .",
     "format": "prettier --write .",
     "prepack": "bun run scripts/gather_rust_versions.ts",

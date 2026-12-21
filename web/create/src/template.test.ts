@@ -131,7 +131,7 @@ describe("create-conformal template", () => {
             if (tgzPath === undefined) {
               throw new Error(`No tarball found for ${dep}`);
             }
-            expect(Bun.file(tgzPath).exists()).resolves.toBe(true);
+            await expect(Bun.file(tgzPath).exists()).resolves.toBe(true);
 
             // Extract the tarball to a sub-directory of tmpDir
             const extractDir = path.join(tmpDir, `package`);
@@ -162,7 +162,7 @@ describe("create-conformal template", () => {
               tmpDir,
               `conformal-${dep}-0.0.0.tgz`,
             );
-            expect(Bun.file(rewiredTgzPath).exists()).resolves.toBe(true);
+            await expect(Bun.file(rewiredTgzPath).exists()).resolves.toBe(true);
 
             await rm(extractDir, { recursive: true });
           }

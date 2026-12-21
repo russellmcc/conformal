@@ -6,7 +6,7 @@
   "bugs": "https://github.com/russellmcc/conformal/issues",
   "license": "ISC",
   "scripts": {
-    "lint": "tsc && eslint . --max-warnings 0",
+    "lint": "bun check && bun lint --max-warnings 0",
     "check-format": "prettier -c .",
     "format": "prettier --write .",
     "gen-scripts": "bun ../scripts/src/selfDoc.ts > content/docs/reference/scripts.md",
