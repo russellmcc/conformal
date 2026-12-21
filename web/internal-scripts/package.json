@@ -10,8 +10,8 @@
     "release": "conformal-internal-scripts release",
     "deploy-docs": "conformal-internal-scripts deploy-docs",
     "lint": "bun check && bun lint --max-warnings 0",
-    "check-format": "prettier --ignore-path .gitignore -c .",
-    "format": "prettier --ignore-path .gitignore --write .",
+    "check-format": "bun fmt --check .",
+    "format": "bun fmt .",
     "validate": "echo 'dummy validation'"
   },
   "bin": "./src/index.ts",

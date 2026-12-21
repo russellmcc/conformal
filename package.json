@@ -12,7 +12,6 @@
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
     "eslint": "^9.39.1",
-    "prettier": "^3.8.1",
     "@types/bun": "catalog:",
     "typescript": "catalog:",
     "@conformal/scripts": "workspace:*",

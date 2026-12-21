@@ -8,8 +8,8 @@
   "license": "ISC",
   "scripts": {
     "lint": "bun check && bun lint --max-warnings 0",
-    "check-format": "prettier -c .",
-    "format": "prettier --write ."
+    "check-format": "bun fmt --check .",
+    "format": "bun fmt ."
   },
   "exports": {
     ".": {
