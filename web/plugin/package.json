@@ -7,9 +7,9 @@
   "repository": "github:russellmcc/conformal",
   "license": "ISC",
   "scripts": {
-    "lint": "tsc && eslint . --max-warnings 0",
-    "check-format": "prettier --ignore-path .gitignore -c .",
-    "format": "prettier --ignore-path .gitignore --write .",
+    "lint": "bun check && bun lint --max-warnings 0",
+    "check-format": "bun fmt --check .",
+    "format": "bun fmt .",
     "prepack": "NODE_ENV=production conformal-internal-scripts ts-browser-prepack",
     "postpack": "conformal-internal-scripts ts-browser-postpack"
   },

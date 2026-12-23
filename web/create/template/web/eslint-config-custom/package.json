@@ -9,7 +9,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "lint": "eslint . --max-warnings 0"
+    "lint": "bun lint --max-warnings 0"
   },
   "dependencies": {
     "globals": "catalog:",
