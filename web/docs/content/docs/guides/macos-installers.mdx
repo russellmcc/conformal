@@ -101,6 +101,8 @@ With that set-up out of the way, you should be able to build an installer by run
 bun run package "<plugin_slug>" --dist
 ```
 
+By default, packaging uses the version in `bundle.json`. Pass `--plugin-version v1.2.3` to override it for one build. The generated release workflow passes the Git tag automatically. Packaging uses the numeric part of the version, so `v1.2.3-beta.1` and `v1.2.3` both produce version `1.2.3`. The Rust build receives this value in `CONFORMAL_PLUGIN_VERSION`.
+
 </Steps>
 
 ## Building Installer with GitHub Actions

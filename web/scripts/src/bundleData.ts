@@ -16,15 +16,24 @@ export type BundleData = z.infer<typeof BundleDataParser>;
 
 export const getBundleData = async (
   packageRoot: string,
+  pluginVersion?: string,
 ): Promise<BundleData> => {
-  const result = await BundleDataParser.safeParseAsync(
+  const data = await BundleDataParser.parseAsync(
     (await Bun.file(path.join(packageRoot, "bundle.json")).json()) as unknown,
   );
-  if (result.success) {
-    return result.data;
-  } else {
-    throw new Error(result.error.message);
+  if (pluginVersion !== undefined) {
+    // Installer versions use only the numeric part of a release tag.
+    const match = /^v?(\d+\.\d+\.\d+)(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.exec(
+      pluginVersion,
+    );
+    if (!match?.[1]) {
+      throw new Error(
+        `Invalid plug-in version: ${pluginVersion}. Expected v1.2.3 or 1.2.3.`,
+      );
+    }
+    data.version = match[1];
   }
+  return data;
 };
 
 export default getBundleData;

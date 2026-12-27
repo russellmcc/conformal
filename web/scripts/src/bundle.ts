@@ -98,6 +98,8 @@ export const createBundle = async ({
     <string>${bundleData.name}</string>
     <key>CFBundlePackageType</key>
     <string>BNDL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>${bundleData.version}</string>
     <key>CFBundleVersion</key>
     <string>${bundleData.version}</string>
 </dict>
