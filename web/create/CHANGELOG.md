@@ -1,5 +1,13 @@
 # create-conformal
 
+## 0.14.4
+
+### Patch Changes
+
+- f22cca5: Use Bun 1.5 for generated projects, including its built-in type checker, linter and formatter, and explicitly enable hot reloading in plugin development servers. Generate plugin package declarations with Bun’s native declaration emitter. Use macOS 26 GitHub Actions runners for generated project workflows.
+- Updated dependencies [f22cca5]
+  - @conformal/create-plugin@0.12.3
+
 ## 0.14.3
 
 ### Patch Changes
