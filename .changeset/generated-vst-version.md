@@ -1,5 +1,6 @@
 ---
 "@conformal/create-plugin": patch
+"create-conformal": patch
 ---
 
-New synth and effect plug-ins report the version supplied by the packager to VST3 hosts. Direct Cargo builds default to `0.0.0`.
+Generated plug-ins report their packaged version to VST3 hosts. New projects use the numeric part of the Git release tag for plug-in and installer versions.
