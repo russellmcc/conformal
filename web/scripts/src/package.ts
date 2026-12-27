@@ -77,7 +77,7 @@ export const addPackageCommand = (command: Command) => {
     )
     .option(
       "--plugin-version <version>",
-      "Override bundle.json with a semantic version or release tag (e.g. v1.2.3)",
+      "Override the plug-in version from bundle.json (e.g. 1.2.3)",
     )
     .option("--release", "Build with optimizations")
     .action(async (options) => {

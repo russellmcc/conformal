@@ -54,7 +54,12 @@ jobs:
           xcrun notarytool store-credentials "$NOTARYTOOL_CREDENTIALS_KEYCHAIN_ITEM" --apple-id "$NOTARYTOOL_APPLE_ID" --team-id "$NOTARYTOOL_DEVELOPER_TEAM_ID" --password "$NOTARYTOOL_PASSWORD" --keychain "$KEYCHAIN_PATH"
       - uses: ./.github/actions/bootstrap
       - run: bun run ci
-      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package {{plug_slug}} --dist --plugin-version "$GITHUB_REF_NAME"
+      - name: Extract plug-in version from release tag
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "PLUGIN_VERSION=${version%%[-+]*}" >> "$GITHUB_ENV"
+      - run: NOTARYTOOL_KEYCHAIN_PATH=$RUNNER_TEMP/app-signing.keychain-db bun run package {{plug_slug}} --dist --plugin-version "$PLUGIN_VERSION"
         env:
           DEVELOPER_ID_APPLICATION: $\{{ secrets.DEVELOPER_ID_APPLICATION }}
           DEVELOPER_ID_INSTALLER: $\{{ secrets.DEVELOPER_ID_INSTALLER }}
@@ -77,7 +82,12 @@ jobs:
           lfs: "true"
       - uses: ./.github/actions/bootstrap
       - run: bun run ci
-      - run: bun run package {{plug_slug}} --dist --plugin-version "$env:GITHUB_REF_NAME"
+      - name: Extract plug-in version from release tag
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "PLUGIN_VERSION=${version%%[-+]*}" >> "$GITHUB_ENV"
+      - run: bun run package {{plug_slug}} --dist --plugin-version "$env:PLUGIN_VERSION"
       - name: Release
         uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2.5.0
         with:

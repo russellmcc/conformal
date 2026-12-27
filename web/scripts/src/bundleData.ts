@@ -22,16 +22,12 @@ export const getBundleData = async (
     (await Bun.file(path.join(packageRoot, "bundle.json")).json()) as unknown,
   );
   if (pluginVersion !== undefined) {
-    // Installer versions use only the numeric part of a release tag.
-    const match = /^v?(\d+\.\d+\.\d+)(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.exec(
-      pluginVersion,
-    );
-    if (!match?.[1]) {
+    if (!/^\d+\.\d+\.\d+$/.test(pluginVersion)) {
       throw new Error(
-        `Invalid plug-in version: ${pluginVersion}. Expected v1.2.3 or 1.2.3.`,
+        `Invalid plug-in version: ${pluginVersion}. Expected 1.2.3.`,
       );
     }
-    data.version = match[1];
+    data.version = pluginVersion;
   }
   return data;
 };
