@@ -1,4 +1,3 @@
-/* eslint-env node */
 import { Footer, Layout, Navbar } from "nextra-theme-docs";
 import { Anchor, Head } from "nextra/components";
 import { getPageMap } from "nextra/page-map";

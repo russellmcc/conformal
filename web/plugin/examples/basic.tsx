@@ -23,7 +23,7 @@ const ResetGainButton = () => {
 };
 //#endregion write-hook-usage
 
-void ResetGainButton;
+export { ResetGainButton };
 
 //#region required-providers
 import { Provider } from "@conformal/plugin";

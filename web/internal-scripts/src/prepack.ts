@@ -4,24 +4,16 @@
 
 import { Command } from "@commander-js/extra-typings";
 
-// This is needed due to https://github.com/oven-sh/bun/issues/5141
-import dts from "bun-plugin-dts";
 import { reactCompiler } from "bun-plugin-react-compiler";
 import * as fs from "node:fs/promises";
-import * as path from "node:path";
 
 export const prepack = async () => {
   await Bun.build({
     entrypoints: ["./src/index.ts"],
     outdir: "./dist",
-    plugins: [
-      dts({
-        compilationOptions: {
-          preferredConfigPath: path.resolve("tsconfig.build.json"),
-        },
-      }),
-      reactCompiler(),
-    ],
+    dts: true,
+    tsconfig: "tsconfig.build.json",
+    plugins: [reactCompiler()],
     target: "browser",
     packages: "external",
   });

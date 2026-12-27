@@ -6,9 +6,9 @@
   "bugs": "https://github.com/russellmcc/conformal/issues",
   "license": "ISC",
   "scripts": {
-    "lint": "tsc && eslint . --max-warnings 0",
-    "check-format": "prettier -c .",
-    "format": "prettier --write .",
+    "lint": "bun check && bun lint --max-warnings 0",
+    "check-format": "bun fmt --check .",
+    "format": "bun fmt .",
     "gen-scripts": "bun ../scripts/src/selfDoc.ts > content/docs/reference/scripts.md",
     "dev": "bun run gen-scripts && bun x --bun next dev",
     "build": "bun run gen-scripts && bun x --bun next build && bun x next-image-export-optimizer && bun x --bun pagefind --site .next/server/app --output-path out/_pagefind"

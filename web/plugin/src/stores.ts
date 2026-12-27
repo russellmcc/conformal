@@ -147,8 +147,7 @@ const createGeneric = (transport: Transport): Family<Value> => {
     // the subscription is established in `onMount`.
     const resolveReject = {
       contents: undefined as
-        | undefined
-        | [(value: Value) => void, (e: Error) => void],
+        undefined | [(value: Value) => void, (e: Error) => void],
     };
     const baseAtom = atom<Promise<Value> | Value>(
       new Promise<Value>((resolve, reject) => {
