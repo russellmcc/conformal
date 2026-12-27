@@ -1,7 +1,5 @@
 ---
 "@conformal/scripts": minor
-"@conformal/create-plugin": patch
-"create-conformal": patch
 ---
 
-Add a `--plugin-version` packaging option and use the release tag for installer, bundle, and VST3 versions in generated projects.
+Use `package --plugin-version 1.2.3` to override the bundle and installer version for one build. The Rust build receives the resolved version in `CONFORMAL_PLUGIN_VERSION`.
