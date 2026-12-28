@@ -8,122 +8,58 @@ import { createWindowsInstaller } from "./windowsInstaller";
 import { findWorkspaceRoot } from "./workspaceRoot";
 import { Command } from "@commander-js/extra-typings";
 
-/**
- * Must be called from a package!
- */
-const executeMacos = async (
-  config: Config,
-  dist: boolean,
-  linkToLibrary: boolean,
-  adHocSign: boolean,
-) => {
-  const packageRoot = process.cwd();
-  const workspaceRoot = await findWorkspaceRoot(packageRoot);
-  if (dist) {
-    config = "release";
-  }
-
-  // Build the web-ui!
-  await runShell(["bun", "run", "build"]);
-
-  // Now, continue from the repo root.
-  process.chdir(workspaceRoot);
-
-  const bundleData = await getBundleData(packageRoot);
-  const { rustPackage } = bundleData;
-
-  if (!dist) {
-    await runShell([
-      "bun",
-      "run",
-      "rust-build",
-      ...configArgs(config),
-      "--package",
-      rustPackage,
-    ]);
-  } else {
-    await runShell([
-      "bun",
-      "run",
-      "rust-build",
-      "--release",
-      "--target",
-      "aarch64-apple-darwin",
-      "--package",
-      rustPackage,
-    ]);
-    await runShell([
-      "bun",
-      "run",
-      "rust-build",
-      "--release",
-      "--target",
-      "x86_64-apple-darwin",
-      "--package",
-      rustPackage,
-    ]);
-  }
-
-  await createBundle({ packageRoot, bundleData, config, dist, linkToLibrary });
-
-  if (dist) {
-    await createInstaller({
-      packageRoot,
-      bundleData,
-      adHocSign,
-    });
-  }
-};
-
-const executeWindows = async (
-  config: Config,
-  dist: boolean,
-  linkToLibrary: boolean,
-) => {
-  const packageRoot = process.cwd();
-  const workspaceRoot = await findWorkspaceRoot(packageRoot);
-  if (dist) {
-    config = "release";
-  }
-
-  await runShell(["bun", "run", "build"]);
-
-  process.chdir(workspaceRoot);
-
-  const bundleData = await getBundleData(packageRoot);
-  const { rustPackage } = bundleData;
-
-  await runShell([
-    "bun",
-    "run",
-    "rust-build",
-    ...configArgs(config),
-    "--package",
-    rustPackage,
-  ]);
-
-  await createWindowsVstBundle({
-    packageRoot,
-    bundleData,
-    config,
-    linkToLibrary,
-  });
-
-  if (dist) {
-    await createWindowsInstaller({ packageRoot, bundleData });
-  }
-};
-
+/** Must be called from a package. */
 export const execute = async (
   config: Config,
   dist: boolean,
   linkToLibrary: boolean,
   adHocSign = false,
+  pluginVersion?: string,
 ) => {
-  if (process.platform === "win32") {
-    await executeWindows(config, dist, linkToLibrary);
+  const packageRoot = process.cwd();
+  const workspaceRoot = await findWorkspaceRoot(packageRoot);
+  if (dist) {
+    config = "release";
+  }
+
+  await runShell(["bun", "run", "build"]);
+  process.chdir(workspaceRoot);
+
+  const bundleData = await getBundleData(packageRoot, pluginVersion);
+  const windows = process.platform === "win32";
+  const targets =
+    dist && !windows
+      ? [
+          ["--target", "aarch64-apple-darwin"],
+          ["--target", "x86_64-apple-darwin"],
+        ]
+      : [[]];
+  for (const targetArgs of targets) {
+    await runShell(
+      [
+        "bun",
+        "run",
+        "rust-build",
+        ...configArgs(config),
+        ...targetArgs,
+        "--package",
+        bundleData.rustPackage,
+      ],
+      { env: { ...process.env, CONFORMAL_PLUGIN_VERSION: bundleData.version } },
+    );
+  }
+
+  const options = { packageRoot, bundleData, config, linkToLibrary };
+  if (windows) {
+    await createWindowsVstBundle(options);
+    if (dist) {
+      await createWindowsInstaller({ packageRoot, bundleData });
+    }
   } else {
-    await executeMacos(config, dist, linkToLibrary, adHocSign);
+    await createBundle({ ...options, dist });
+    if (dist) {
+      await createInstaller({ packageRoot, bundleData, adHocSign });
+    }
   }
 };
 
@@ -139,6 +75,10 @@ export const addPackageCommand = (command: Command) => {
       "--ad-hoc-sign",
       "When creating a distributable package, use ad-hoc codesigning (no certs or notarization; for local use only). This only applied to macOS, conformal installers are always unsigned.",
     )
+    .option(
+      "--plugin-version <version>",
+      "Override the plug-in version from bundle.json (e.g. 1.2.3)",
+    )
     .option("--release", "Build with optimizations")
     .action(async (options) => {
       const { dist, release, adHocSign } = options;
@@ -152,6 +92,7 @@ export const addPackageCommand = (command: Command) => {
         dist ?? false,
         !dist,
         adHocSign ?? false,
+        options.pluginVersion,
       );
     });
 };

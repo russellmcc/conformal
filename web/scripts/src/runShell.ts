@@ -1,6 +1,9 @@
 // Various utilities for running a shell and printing arguments.
 
-const runShell = async (args: string[], options: { cwd?: string } = {}) => {
+const runShell = async (
+  args: string[],
+  options: { cwd?: string; env?: NodeJS.ProcessEnv } = {},
+) => {
   const proc = Bun.spawn(args, {
     stdio: ["inherit", "inherit", "inherit"],
     env: process.env,

@@ -14,17 +14,29 @@ const BundleDataParser = z.object({
 
 export type BundleData = z.infer<typeof BundleDataParser>;
 
+export const parseBundleData = (
+  input: unknown,
+  pluginVersion?: string,
+): BundleData => {
+  const data = BundleDataParser.parse(input);
+  if (pluginVersion !== undefined) {
+    if (!/^\d+\.\d+\.\d+$/.test(pluginVersion)) {
+      throw new Error(
+        `Invalid plug-in version: ${pluginVersion}. Expected 1.2.3.`,
+      );
+    }
+    data.version = pluginVersion;
+  }
+  return data;
+};
+
 export const getBundleData = async (
   packageRoot: string,
-): Promise<BundleData> => {
-  const result = await BundleDataParser.safeParseAsync(
-    (await Bun.file(path.join(packageRoot, "bundle.json")).json()) as unknown,
+  pluginVersion?: string,
+): Promise<BundleData> =>
+  parseBundleData(
+    await Bun.file(path.join(packageRoot, "bundle.json")).json(),
+    pluginVersion,
   );
-  if (result.success) {
-    return result.data;
-  } else {
-    throw new Error(result.error.message);
-  }
-};
 
 export default getBundleData;
