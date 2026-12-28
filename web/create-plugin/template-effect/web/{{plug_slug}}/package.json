@@ -3,9 +3,9 @@
   "private": true,
   "scripts": {
     "dev": "bun --hot ./index.html --port=5173",
-    "build": "bun check && vite build",
+    "build": "bun check && conformal-scripts build-ui",
     "lint": "bun check && bun lint --max-warnings 0",
-    "preview": "vite preview",
+    "preview": "bun ./dist/index.html --port=4173",
     "check-format": "bun fmt --check .",
     "format": "bun fmt .",
     "package": "conformal-scripts package",
@@ -19,13 +19,9 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "rollup-plugin-license": "catalog:",
     "bun-plugin-react-compiler": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@vitejs/plugin-react": "catalog:",
-    "babel-plugin-react-compiler": "catalog:",
-    "vite": "catalog:",
     "@testing-library/react": "catalog:",
     "eslint-config-custom": "workspace:0.0.0"
   }
