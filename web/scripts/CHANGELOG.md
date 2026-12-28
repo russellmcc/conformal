@@ -1,5 +1,16 @@
 # @conformal/scripts
 
+## 0.12.0
+
+### Minor Changes
+
+- 294ea9c: Add `--plugin-version` to the `package` command to override the version in `bundle.json` for a single build.
+
+### Patch Changes
+
+- Updated dependencies [294ea9c]
+  - @conformal/create-plugin@0.12.4
+
 ## 0.11.5
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @conformal/create-plugin
 
+## 0.12.4
+
+### Patch Changes
+
+- 294ea9c: Generated plug-ins report their packaged version to VST3 hosts. New projects use the numeric part of the Git release tag for plug-in and installer versions.
+
 ## 0.12.3
 
 ### Patch Changes
