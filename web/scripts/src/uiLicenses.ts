@@ -8,6 +8,7 @@ import {
   resolve,
   sep,
 } from "node:path";
+import packageNameRegex from "package-name-regex";
 import { z } from "zod";
 
 const workspaceManifest = z.object({
@@ -43,12 +44,30 @@ const readNotice = async (root: string, pkg: z.infer<typeof manifest>) => {
   return `-----\n${name} ${version} (${license})\n\n${texts.join("\n")}\n`;
 };
 
-// Subpaths like zod/v4 have a package.json for module resolution only.
-const isSubpathManifest = (data: unknown) =>
-  typeof data === "object" &&
-  data !== null &&
-  ("type" in data || "main" in data || "exports" in data) &&
-  !("name" in data || "version" in data || "license" in data);
+// Follow rollup-plugin-license 3.6.0 (scanDependency). A name and version
+// or a license declaration identifies a package. Keep walking past manifests
+// that only configure module resolution, such as zod/v4/package.json.
+const packageCandidate = z.union([
+  z.object({
+    name: z.string().regex(packageNameRegex),
+    version: z.string().min(1),
+  }),
+  z.object({ license: z.string().min(1) }),
+  z.object({ licenses: z.array(z.unknown()).min(1) }),
+]);
+
+export const parseDependencyManifest = (data: unknown, dir: string) => {
+  if (!packageCandidate.safeParse(data).success) return undefined;
+
+  // Once identified, an incomplete package must not inherit its parent's license.
+  const parsed = manifest.safeParse(data);
+  if (!parsed.success) {
+    throw new Error(
+      `Invalid package metadata in ${dir}: ${parsed.error.message}`,
+    );
+  }
+  return parsed.data;
+};
 
 // Follow resolved inputs to their package manifests, including symlink targets.
 // Once a directory has been checked, every file beneath it shares that result
@@ -77,15 +96,9 @@ const findPackages = async (inputs: string[], workspace: string) => {
     if (!(await file.exists())) return visit(dirname(dir));
     if (isWorkspace(dir)) return;
 
-    const data: unknown = await file.json();
-    if (isSubpathManifest(data)) return visit(dirname(dir));
-    const parsed = manifest.safeParse(data);
-    if (!parsed.success) {
-      throw new Error(
-        `Invalid package metadata in ${dir}: ${parsed.error.message}`,
-      );
-    }
-    packages.set(dir, parsed.data);
+    const pkg = parseDependencyManifest(await file.json(), dir);
+    if (!pkg) return visit(dirname(dir));
+    packages.set(dir, pkg);
   };
 
   for (const input of inputs) await visit(dirname(resolve(input)));

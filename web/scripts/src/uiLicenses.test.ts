@@ -1,11 +1,35 @@
 import { expect, test } from "bun:test";
 import { dirname, join, resolve } from "node:path";
 import { version } from "zod/package.json";
-import { collectLicenses } from "./uiLicenses";
+import { collectLicenses, parseDependencyManifest } from "./uiLicenses";
 
 const workspace = resolve(import.meta.dir, "../../..");
 const zod = Bun.resolveSync("zod", import.meta.dir);
 const subpath = Bun.resolveSync("zod/v4", import.meta.dir);
+
+test("continue past manifests without a package identity or license", () => {
+  for (const data of [
+    { type: "module" },
+    { sideEffects: false },
+    { name: "not a package", version: "1.0.0" },
+    { name: "subpath" },
+    { licenses: [] },
+  ]) {
+    expect(parseDependencyManifest(data, "subpath")).toBeUndefined();
+  }
+});
+
+test("stop at an identified package even when required metadata is missing", () => {
+  for (const data of [
+    { name: "@scope/pkg", version: "1.0.0" },
+    { license: "GPL-3.0-only" },
+    { licenses: [{ type: "MIT" }] },
+  ]) {
+    expect(() => parseDependencyManifest(data, "pkg")).toThrow(
+      "Invalid package metadata in pkg",
+    );
+  }
+});
 
 test("multiple Zod inputs produce one complete notice from the package root", async () => {
   const root = dirname(Bun.resolveSync("zod/package.json", import.meta.dir));

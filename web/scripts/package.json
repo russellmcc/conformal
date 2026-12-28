@@ -22,6 +22,7 @@
     "@commander-js/extra-typings": "catalog:",
     "commander": "catalog:",
     "rcedit": "catalog:",
+    "package-name-regex": "catalog:",
     "tmp-promise": "catalog:",
     "zod": "catalog:"
   },

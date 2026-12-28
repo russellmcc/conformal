@@ -50,6 +50,7 @@
   "catalog": {
     "@commander-js/extra-typings": "^14.0.0",
     "commander": "^14.0.3",
+    "package-name-regex": "~2.0.6",
     "tmp-promise": "^3.0.3",
     "smol-toml": "^1.6.0",
     "jotai": "^2.18.0",
