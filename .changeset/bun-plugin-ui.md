@@ -1,5 +1,4 @@
 ---
-"@conformal/scripts": minor
 "@conformal/create-plugin": minor
 "create-conformal": patch
 ---
