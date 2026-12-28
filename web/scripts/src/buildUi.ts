@@ -24,8 +24,6 @@ export const buildUi = async () => {
   if (!result.metafile || !Object.keys(result.metafile.inputs).length) {
     throw new Error("Missing UI build metadata");
   }
-  // Check every resolved input, including assets and modules that Bun may
-  // inline without attributing output bytes to the original file.
   const licenses = await collectLicenses(
     Object.keys(result.metafile.inputs),
     await findWorkspaceRoot(process.cwd()),
