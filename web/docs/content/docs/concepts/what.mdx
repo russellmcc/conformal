@@ -38,6 +38,8 @@ This should be a new crate of the `cdylib` type. This should use the [`wrap_fact
 
 This defines some additional metadata conformal needs to know about your plug-in, and also defines which crate implements the VST.
 
+The `build-ui` command checks dependencies against `allowedUiLicenses` in this file. Both templates start with `["MIT", "ISC"]`. Each third-party package must declare an exact match and include its license text. The build copies the license and notice files into `installer_resources/license.txt`.
+
 </Steps>
 
 ## Tools

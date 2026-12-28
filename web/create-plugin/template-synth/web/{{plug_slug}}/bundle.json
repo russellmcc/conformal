@@ -4,5 +4,6 @@
   "vendor": "{{vendor_name}}",
   "id": "com.{{task_marker}}.{{plug_slug}}",
   "sig": "{{task_marker}}",
+  "allowedUiLicenses": ["MIT", "ISC"],
   "version": "0.0.0"
 }

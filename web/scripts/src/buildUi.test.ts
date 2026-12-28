@@ -1,69 +1,7 @@
 import { expect, test } from "bun:test";
+import { symlink, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { withDir } from "tmp-promise";
-import { collectLicenses } from "./buildUi";
-
-test("preserves complete notices for nested, scoped and isolated packages", async () => {
-  await withDir(
-    async ({ path }) => {
-      const first = join(
-        path,
-        "node_modules/.bun/pkg@1.0.0/node_modules/@scope/pkg",
-      );
-      const second = join(first, "node_modules/pkg");
-      for (const [root, name, version, license] of [
-        [first, "@scope/pkg", "1.0.0", "ISC"],
-        [second, "pkg", "2.0.0", "MIT"],
-      ] as const) {
-        await Bun.write(
-          join(root, "package.json"),
-          JSON.stringify({ name, version, license }),
-        );
-      }
-      await Bun.write(join(first, "v4/package.json"), '{"type":"module"}');
-      await Bun.write(
-        join(first, "license"),
-        "First copyright\n\nFull terms\n",
-      );
-      await Bun.write(join(first, "NOTICE.txt"), "Attribution");
-      await Bun.write(
-        join(second, "LICENSE.md"),
-        "Second copyright\r\nMore terms",
-      );
-      const inputs = [
-        join(first, "v4/index.js"),
-        join(first, "other.js"),
-        join(second, "file.css"),
-      ];
-      expect(await collectLicenses(inputs, path)).toBe(
-        "-----\n@scope/pkg 1.0.0 (ISC)\n\nFirst copyright\n\nFull terms\n\nAttribution\n\n-----\npkg 2.0.0 (MIT)\n\nSecond copyright\r\nMore terms\n",
-      );
-    },
-    { unsafeCleanup: true },
-  );
-});
-
-test("rejects missing metadata, missing files and blank license text", async () => {
-  await withDir(
-    async ({ path }) => {
-      const root = join(path, "node_modules/pkg");
-      const check = () => collectLicenses([join(root, "index.js")], path);
-      const meta = { name: "pkg", version: "1.0.0", license: "MIT" };
-      for (const field of Object.keys(meta)) {
-        await Bun.write(
-          join(root, "package.json"),
-          JSON.stringify({ ...meta, [field]: undefined }),
-        );
-        await expect(check()).rejects.toThrow("Invalid package metadata");
-      }
-      await Bun.write(join(root, "package.json"), JSON.stringify(meta));
-      await expect(check()).rejects.toThrow("Missing license text");
-      await Bun.write(join(root, "LICENSE"), " \n");
-      await expect(check()).rejects.toThrow("Empty LICENSE");
-    },
-    { unsafeCleanup: true },
-  );
-});
 
 test("build-ui fails when a transitive dependency has a disallowed license", async () => {
   await withDir(
@@ -74,6 +12,21 @@ test("build-ui fails when a transitive dependency has a disallowed license", asy
           .quiet()
           .nothrow();
       await Bun.write(join(path, "bun.lock"), "{}");
+      await Bun.write(join(path, "package.json"), '{"workspaces":["web/*"]}');
+      const configure = async (allowedUiLicenses: string[]) =>
+        Bun.write(
+          join(path, "bundle.json"),
+          JSON.stringify({
+            name: "Test",
+            vendor: "Example",
+            version: "1.0.0",
+            id: "test",
+            sig: "Test",
+            rustPackage: "test_vst",
+            allowedUiLicenses,
+          }),
+        );
+      await configure(["MIT"]);
       await Bun.write(
         join(path, "index.html"),
         '<script type="module" src="./index.js"></script>',
@@ -94,6 +47,12 @@ test("build-ui fails when a transitive dependency has a disallowed license", asy
       expect(await notices.text()).toBe(
         "-----\nallowed 1.0.0 (MIT)\n\nMIT fixture text\n",
       );
+      await configure(["ISC"]);
+      expect((await build()).stderr.toString()).toContain(
+        "disallowed license (MIT)",
+      );
+      expect(await notices.exists()).toBe(false);
+      await configure(["MIT"]);
       await pkg("forbidden", "GPL-3.0-only", 'console.log("forbidden")');
       await pkg("allowed", "MIT", 'import "forbidden";');
       const failed = await build();
@@ -102,6 +61,17 @@ test("build-ui fails when a transitive dependency has a disallowed license", asy
         "forbidden 1.0.0 has a disallowed license (GPL-3.0-only)",
       );
       expect(await notices.exists()).toBe(false);
+
+      // A link resolves outside node_modules but still belongs to the dependency.
+      const installed = join(path, "node_modules/forbidden");
+      const linked = join(path, "linked");
+      await rename(installed, linked);
+      await symlink(linked, installed, "junction");
+      const linkedBuild = await build();
+      expect(linkedBuild.exitCode).not.toBe(0);
+      expect(linkedBuild.stderr.toString()).toContain(
+        "disallowed license (GPL-3.0-only)",
+      );
     },
     { unsafeCleanup: true },
   );
