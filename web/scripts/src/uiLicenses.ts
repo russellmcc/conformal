@@ -8,20 +8,25 @@ import {
   resolve,
   sep,
 } from "node:path";
-import packageNameRegex from "package-name-regex";
 import { z } from "zod";
+
+const packageNameRegex =
+  /^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 
 const workspaceManifest = z.object({
   workspaces: z.array(z.string()).default([]),
 });
 
-const manifest = z.object({
+const dependencyManifestSchema = z.object({
   name: z.string().trim().min(1),
   version: z.string().trim().min(1),
   license: z.string().min(1),
 });
 
-const readNotice = async (root: string, pkg: z.infer<typeof manifest>) => {
+const readNotice = async (
+  root: string,
+  pkg: z.infer<typeof dependencyManifestSchema>,
+) => {
   const { name, version, license } = pkg;
   const files = (await readdir(root)).sort();
   const licenses = files.filter((file) =>
@@ -44,10 +49,7 @@ const readNotice = async (root: string, pkg: z.infer<typeof manifest>) => {
   return `-----\n${name} ${version} (${license})\n\n${texts.join("\n")}\n`;
 };
 
-// Follow rollup-plugin-license 3.6.0 (scanDependency). A name and version
-// or a license declaration identifies a package. Keep walking past manifests
-// that only configure module resolution, such as zod/v4/package.json.
-const packageCandidate = z.union([
+const packageCandidateSchema = z.union([
   z.object({
     name: z.string().regex(packageNameRegex),
     version: z.string().min(1),
@@ -57,10 +59,9 @@ const packageCandidate = z.union([
 ]);
 
 export const parseDependencyManifest = (data: unknown, dir: string) => {
-  if (!packageCandidate.safeParse(data).success) return undefined;
+  if (!packageCandidateSchema.safeParse(data).success) return undefined;
 
-  // Once identified, an incomplete package must not inherit its parent's license.
-  const parsed = manifest.safeParse(data);
+  const parsed = dependencyManifestSchema.safeParse(data);
   if (!parsed.success) {
     throw new Error(
       `Invalid package metadata in ${dir}: ${parsed.error.message}`,
@@ -69,32 +70,29 @@ export const parseDependencyManifest = (data: unknown, dir: string) => {
   return parsed.data;
 };
 
-// Follow resolved inputs to their package manifests, including symlink targets.
-// Once a directory has been checked, every file beneath it shares that result
-// unless a closer manifest was found first.
 const findPackages = async (inputs: string[], workspace: string) => {
-  const { workspaces } = workspaceManifest.parse(
+  const { workspaces: workspacePackages } = workspaceManifest.parse(
     await Bun.file(join(workspace, "package.json")).json(),
   );
-  const isWorkspace = (dir: string) => {
-    const local = relative(workspace, dir);
-    // Broad workspace patterns must never exempt installed dependencies.
-    if (local.split(sep).includes("node_modules")) return false;
-    return workspaces.some((pattern) => matchesGlob(local, pattern));
+  const isWorkspacePackage = (dir: string) => {
+    const thisPackage = relative(workspace, dir);
+    if (thisPackage.split(sep).includes("node_modules")) return false;
+    return workspacePackages.some((workspacePackage) =>
+      matchesGlob(thisPackage, workspacePackage),
+    );
   };
   const seen = new Set([workspace]);
-  const packages = new Map<string, z.infer<typeof manifest>>();
+  const packages = new Map<string, z.infer<typeof dependencyManifestSchema>>();
 
   const visit = async (dir: string): Promise<void> => {
     if (seen.has(dir)) return;
-    // Don't silently attribute a broken installation to its parent.
     if (basename(dir) === "node_modules" || dir === dirname(dir)) {
       throw new Error(`Cannot determine package at ${dir}`);
     }
     seen.add(dir);
     const file = Bun.file(join(dir, "package.json"));
     if (!(await file.exists())) return visit(dirname(dir));
-    if (isWorkspace(dir)) return;
+    if (isWorkspacePackage(dir)) return;
 
     const pkg = parseDependencyManifest(await file.json(), dir);
     if (!pkg) return visit(dirname(dir));
