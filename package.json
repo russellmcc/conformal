@@ -58,7 +58,6 @@
     "zod": "^4.3.6",
     "handlebars": "^4.7.8",
     "@inquirer/prompts": "^8.2.1",
-    "@morlay/bunpublish": "^0.4.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "next": "^16.1.6",

@@ -1,7 +1,6 @@
 import { Command } from "@commander-js/extra-typings";
 import { $ } from "bun";
 import { deployDocs } from "./deployDocs";
-import { cleanWorkspaceProtocols } from "./cleanWorkspace";
 import { z } from "zod";
 import path from "node:path";
 
@@ -119,14 +118,7 @@ export const release = async ({ skipPublish }: { skipPublish?: boolean }) => {
     }
   }
 
-  await cleanWorkspaceProtocols();
-
-  // Publish npm packages
-  // Note that there is now a native `bun publish`, but we can't use it for a few reasons:
-  //  - https://github.com/oven-sh/bun/issues/5050 <- bun publish doesn't support monorepos (we could
-  //    simply work around this by sorting packages topologically and publishing each one)
-  //  - https://github.com/oven-sh/bun/issues/15601 <- bun publish doesn't support `provenance` flag
-  await $`bunpublish --provenance`.cwd(workspacePath);
+  await $`bun publish --recursive --access public`.cwd(workspacePath);
 
   // Publish documentation
   await deployDocs();
