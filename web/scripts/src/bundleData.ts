@@ -8,6 +8,7 @@ const BundleDataParser = z.object({
   id: z.string(),
   sig: z.string(),
   version: z.string(),
+  allowedUiLicenses: z.array(z.string().trim().min(1)).min(1).optional(),
   windowsInstallerBanner: z.string().optional(),
   windowsInstallerDialog: z.string().optional(),
 });

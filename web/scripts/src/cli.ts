@@ -1,3 +1,4 @@
+import { addBuildUiCommand } from "./buildUi";
 import { addCheckLfsCommand } from "./checkLfs";
 import { addCheckTodoCommand } from "./checkTodo";
 import { addCheckFormatCommand } from "./checkFormat";
@@ -29,6 +30,7 @@ export const command = () => {
   addCheckTodoCommand(command);
   addCheckFormatCommand(command);
   addFormatCommand(command);
+  addBuildUiCommand(command);
   addPackageCommand(command);
   addValidateCommand(command);
   addCargoCommand(command);
