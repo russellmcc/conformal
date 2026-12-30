@@ -19,11 +19,11 @@
     },
     "web/create": {
       "name": "create-conformal",
-      "version": "0.14.5",
+      "version": "0.14.6",
       "bin": "./src/index.ts",
       "dependencies": {
         "@commander-js/extra-typings": "catalog:",
-        "@conformal/create-plugin": "workspace:^0.12.4",
+        "@conformal/create-plugin": "workspace:^0.13.0",
         "@conformal/stamp": "workspace:^0.5.0",
         "commander": "catalog:",
       },
@@ -36,7 +36,7 @@
     },
     "web/create-plugin": {
       "name": "@conformal/create-plugin",
-      "version": "0.12.4",
+      "version": "0.13.0",
       "bin": "./src/cli.ts",
       "dependencies": {
         "smol-toml": "catalog:",
@@ -130,13 +130,13 @@
     },
     "web/scripts": {
       "name": "@conformal/scripts",
-      "version": "0.12.0",
+      "version": "0.13.0",
       "bin": {
         "conformal-scripts": "./src/index.ts",
       },
       "dependencies": {
         "@commander-js/extra-typings": "catalog:",
-        "@conformal/create-plugin": "workspace:^0.12.4",
+        "@conformal/create-plugin": "workspace:^0.13.0",
         "@conformal/stamp": "workspace:^0.5.0",
         "commander": "catalog:",
         "rcedit": "catalog:",

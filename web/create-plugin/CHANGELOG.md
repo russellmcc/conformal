@@ -1,5 +1,11 @@
 # @conformal/create-plugin
 
+## 0.13.0
+
+### Minor Changes
+
+- d11867e: Switch generated effect and synth UI builds from Vite to Bun, preserving existing installer license checks and third-party notices.
+
 ## 0.12.4
 
 ### Patch Changes

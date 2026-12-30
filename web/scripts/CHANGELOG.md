@@ -1,5 +1,16 @@
 # @conformal/scripts
 
+## 0.13.0
+
+### Minor Changes
+
+- d11867e: Add `conformal-scripts build-ui` to bundle a plug-in UI with Bun and generate third-party notices for the installer. The command requires `allowedUiLicenses` in `bundle.json` and fails if a dependency declares a disallowed license or lacks license text.
+
+### Patch Changes
+
+- Updated dependencies [d11867e]
+  - @conformal/create-plugin@0.13.0
+
 ## 0.12.0
 
 ### Minor Changes
